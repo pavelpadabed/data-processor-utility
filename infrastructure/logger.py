@@ -2,6 +2,8 @@ import logging
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
+from infrastructure.logging_config import LoggingConfig
+
 
 class Logger:
     """
@@ -12,24 +14,18 @@ class Logger:
     all pipeline processors.
     """
     def __init__(self, name: str, log_file_path: Path,
-                 log_level: int, console_level: int,
-                 file_level: int, max_bytes: int,
-                 backup_count: int
+                 logger_config: LoggingConfig
     ) -> None:
         self.logger = logging.getLogger(name)
-        self.logger_level = log_level
         self.log_file_path = log_file_path
-        self.console_level = console_level
-        self.file_level = file_level
-        self.max_bytes = max_bytes
-        self.backup_count = backup_count
+        self.logger_config = logger_config
 
 
         if not self.logger.handlers:
             self._configure_logger()
 
     def _configure_logger(self) -> None:
-        self.logger.setLevel(self.logger_level)
+        self.logger.setLevel(self.logger_config.level)
 
         formatter = logging.Formatter(
             "%(asctime)s | %(levelname)s | %(message)s"
@@ -37,17 +33,25 @@ class Logger:
 
         console_handler = logging.StreamHandler()
         console_handler.setFormatter(formatter)
-        console_handler.setLevel(self.console_level)
+        console_handler.setLevel(
+            self.logger_config.console_level
+            if self.logger_config.console_level is not None
+            else self.logger_config.level
+        )
 
         self.log_file_path.parent.mkdir(parents=True, exist_ok=True)
         file_handler = RotatingFileHandler(
             filename=self.log_file_path,
-            maxBytes=self.max_bytes,
-            backupCount=self.backup_count,
+            maxBytes=self.logger_config.max_bytes,
+            backupCount=self.logger_config.backup_count,
             encoding="utf-8"
         )
         file_handler.setFormatter(formatter)
-        file_handler.setLevel(self.file_level)
+        file_handler.setLevel(
+            self.logger_config.file_level
+            if self.logger_config.file_level is not None
+            else self.logger_config.level
+        )
 
         self.logger.addHandler(console_handler)
         self.logger.addHandler(file_handler)
