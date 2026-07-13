@@ -8,15 +8,18 @@ from exceptions.custom_exceptions import EmptyFileError, CSVParsingError
 
 class ReadProcessor:
     def __init__(self, logger: Logger) -> None:
-        self._logger = logger
+        self.logger = logger
 
     def process(self, context: PipelineContext) -> None:
+        self.logger.info("ReadProcessor started.")
         path = context.metadata.source_path
         batch = self._read_csv(path)
         rows_count = len(batch)
         context.data.records = batch
         context.statistics.input_rows = rows_count
-        self._logger.info(f"Read {rows_count} records from {path.name}")
+        self.logger.info(
+            f"ReadProcessor completed. "
+            f"Records loaded:{rows_count}. Source: {path.name}")
 
 
     def _read_csv(self, path: Path) -> list[dict[str, str]]:

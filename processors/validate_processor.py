@@ -6,14 +6,15 @@ class ValidateProcessor:
         self.logger = logger
 
     def process(self, context: PipelineContext) -> None:
+        self.logger.info("ValidateProcessor started.")
         records = context.data.records
         removed_rows, removed_fields = self._validate_records(records)
         context.statistics.removed_rows = removed_rows
         context.statistics.removed_fields = removed_fields
         self.logger.info(
-            f"Removed {removed_fields} fields "
-            f"and {removed_rows} empty rows "
-            f"from {context.metadata.source_path.name}"
+            f"ValidateProcessor completed. "
+            f"Removed rows: {removed_rows}. "
+            f"Removed fields: {removed_fields}."
         )
 
     def _validate_records(
