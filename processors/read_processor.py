@@ -19,7 +19,7 @@ class ReadProcessor:
         context.statistics.input_rows = rows_count
         self.logger.info(
             f"ReadProcessor completed. "
-            f"Records loaded:{rows_count}. Source: {path.name}")
+            f"Rows loaded:{rows_count}. Source: {path.name}")
 
 
     def _read_csv(self, path: Path) -> list[dict[str, str]]:
